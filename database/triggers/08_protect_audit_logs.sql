@@ -1,0 +1,16 @@
+
+SET SQLBLANKLINES ON;
+
+CREATE OR REPLACE TRIGGER TRG_PROTECT_AUDIT_LOGS
+BEFORE UPDATE OR DELETE
+ON AUDIT_LOGS
+FOR EACH ROW
+BEGIN
+
+    RAISE_APPLICATION_ERROR(
+        -20013,
+        'Audit logs are immutable. UPDATE and DELETE operations are not allowed.'
+    );
+
+END;
+/

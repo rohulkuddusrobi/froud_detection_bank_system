@@ -1,0 +1,49 @@
+
+SET SQLBLANKLINES ON;
+
+CREATE OR REPLACE TRIGGER TRG_VALIDATE_TXN_TERMINALS
+BEFORE INSERT OR UPDATE OF
+    ATM_TERMINAL_ID,
+    POS_TERMINAL_ID
+ON TRANSACTIONS
+FOR EACH ROW
+DECLARE
+    V_TERMINAL_STATUS VARCHAR2(20);
+BEGIN
+
+    -- Validate ATM Terminal
+    IF :NEW.ATM_TERMINAL_ID IS NOT NULL THEN
+
+        SELECT ATM_STATUS
+        INTO V_TERMINAL_STATUS
+        FROM ATM_TERMINALS
+        WHERE ATM_TERMINAL_ID = :NEW.ATM_TERMINAL_ID;
+
+        IF V_TERMINAL_STATUS <> 'ACTIVE' THEN
+            RAISE_APPLICATION_ERROR(
+                -20005,
+                'Transaction rejected: ATM terminal is not ACTIVE.'
+            );
+        END IF;
+
+    END IF;
+
+    -- Validate POS Terminal
+    IF :NEW.POS_TERMINAL_ID IS NOT NULL THEN
+
+        SELECT POS_STATUS
+        INTO V_TERMINAL_STATUS
+        FROM POS_TERMINALS
+        WHERE POS_TERMINAL_ID = :NEW.POS_TERMINAL_ID;
+
+        IF V_TERMINAL_STATUS <> 'ACTIVE' THEN
+            RAISE_APPLICATION_ERROR(
+                -20006,
+                'Transaction rejected: POS terminal is not ACTIVE.'
+            );
+        END IF;
+
+    END IF;
+
+END;
+/

@@ -1,0 +1,34 @@
+
+SET SQLBLANKLINES ON;
+
+CREATE OR REPLACE TRIGGER TRG_VALIDATE_FRAUD_ALERT
+BEFORE INSERT OR UPDATE OF
+    TRANSACTION_ID,
+    ALERT_PRIORITY
+ON FRAUD_ALERTS
+FOR EACH ROW
+DECLARE
+    V_RISK_LEVEL TRANSACTIONS.RISK_LEVEL%TYPE;
+BEGIN
+
+    SELECT RISK_LEVEL
+    INTO V_RISK_LEVEL
+    FROM TRANSACTIONS
+    WHERE TRANSACTION_ID = :NEW.TRANSACTION_ID;
+
+    IF V_RISK_LEVEL NOT IN ('HIGH', 'CRITICAL') THEN
+        RAISE_APPLICATION_ERROR(
+            -20007,
+            'Fraud alert can only be created for HIGH or CRITICAL risk transactions.'
+        );
+    END IF;
+
+    IF V_RISK_LEVEL <> :NEW.ALERT_PRIORITY THEN
+        RAISE_APPLICATION_ERROR(
+            -20008,
+            'Alert priority must match the transaction risk level.'
+        );
+    END IF;
+
+END;
+/

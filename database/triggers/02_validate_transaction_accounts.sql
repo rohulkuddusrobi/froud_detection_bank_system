@@ -1,0 +1,49 @@
+
+SET SQLBLANKLINES ON;
+
+CREATE OR REPLACE TRIGGER TRG_VALIDATE_TXN_ACCOUNTS
+BEFORE INSERT OR UPDATE OF
+    SOURCE_ACCOUNT_ID,
+    DESTINATION_ACCOUNT_ID,
+    TRANSACTION_TYPE
+ON TRANSACTIONS
+FOR EACH ROW
+DECLARE
+    V_ACCOUNT_STATUS ACCOUNTS.ACCOUNT_STATUS%TYPE;
+BEGIN
+    -- Validate Source Account
+    IF :NEW.SOURCE_ACCOUNT_ID IS NOT NULL THEN
+
+        SELECT ACCOUNT_STATUS
+        INTO V_ACCOUNT_STATUS
+        FROM ACCOUNTS
+        WHERE ACCOUNT_ID = :NEW.SOURCE_ACCOUNT_ID;
+
+        IF V_ACCOUNT_STATUS <> 'ACTIVE' THEN
+            RAISE_APPLICATION_ERROR(
+                -20002,
+                'Transaction rejected: Source account is not ACTIVE.'
+            );
+        END IF;
+
+    END IF;
+
+    -- Validate Destination Account
+    IF :NEW.DESTINATION_ACCOUNT_ID IS NOT NULL THEN
+
+        SELECT ACCOUNT_STATUS
+        INTO V_ACCOUNT_STATUS
+        FROM ACCOUNTS
+        WHERE ACCOUNT_ID = :NEW.DESTINATION_ACCOUNT_ID;
+
+        IF V_ACCOUNT_STATUS <> 'ACTIVE' THEN
+            RAISE_APPLICATION_ERROR(
+                -20003,
+                'Transaction rejected: Destination account is not ACTIVE.'
+            );
+        END IF;
+
+    END IF;
+
+END;
+/

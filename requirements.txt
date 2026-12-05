@@ -1,0 +1,9 @@
+
+Flask
+oracledb
+pandas
+numpy
+Faker
+python-dotenv
+argon2-cffi
+pytest
